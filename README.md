@@ -14,10 +14,11 @@ Self-hosted services managed via Docker and deployed through **Portainer Stacks*
 |-------|-------------|
 | **[Adguard Home](./Adguard%20Home)** | Network-wide ad and tracker blocking |
 | **[Arr-Stack](./Arr-Stack)** | Media automation and streaming suite |
+| **[Kaneo](./Kaneo)** | Project & issue tracker |
 | **[Monitoring](./Monitoring)** | Prometheus & Grafana monitoring |
 | **[Navidrome](./Navidrome)** | Personal music streaming server |
-| **[Tidaloader](./Tidaloader)** | Tidal music downloader |
-| **[Watchtower](./Watchtower)** | Automatic container updates |
+| **[Searxng](./Searxng)** | Private metasearch engine |
+| **[Watchtower](./Watchtower)** | Automatic container updates (consolidated reports) |
 | **[n8n](./n8n)** | Workflow automation platform |
 
 ## Port Reference
@@ -27,13 +28,15 @@ Self-hosted services managed via Docker and deployed through **Portainer Stacks*
 | **Adguard Home** | 53 (DNS) | Tailscale HTTPS |
 | **Grafana** | 3000 | `http://<host-ip>:3000` |
 | **Prometheus** | 9090 | `http://<host-ip>:9090` |
-| **n8n** | 5678 | `http://<host-ip>:5678` |
+| **n8n** | 5678 | Tailscale only |
+| **Kaneo API** | 1337 | `http://<host-ip>:1337` |
+| **Kaneo Web** | 5173 | `http://<host-ip>:5173` |
+| **Searxng** | 8080 | Tailscale only |
 | **Jellyfin** | 8096 | `http://<host-ip>:8096` |
 | **Sonarr** | 8989 | `http://<host-ip>:8989` |
 | **Radarr** | 7878 | `http://<host-ip>:7878` |
 | **Prowlarr** | 9696 | `http://<host-ip>:9696` |
 | **qBittorrent** | 8080 | `http://<host-ip>:8080` |
-| **Tidaloader** | 8275 | `http://<host-ip>:8275` |
 | **cAdvisor** | 8081 | `http://<host-ip>:8081` |
 | **Node Exporter** | 9100 | `http://<host-ip>:9100` |
 | **FlareSolverr** | 8191 | `http://<host-ip>:8191` |

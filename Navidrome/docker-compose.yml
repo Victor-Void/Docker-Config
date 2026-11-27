@@ -43,6 +43,7 @@ services:
       - PUID=1000
       - PGID=1000
       - TZ=Asia/Kolkata
+      - ND_LASTFM_ENABLED=false
     volumes:
       - ./${SERVICE}-data/data:/data
       - /home/victorvyrvoid/Music:/music:ro
