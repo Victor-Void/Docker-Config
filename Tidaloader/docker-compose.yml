@@ -2,7 +2,7 @@ version: '3.8'
 
 services:
   tidaloader:
-    image: ghcr.io/rayz3r0/tidaloader:latest
+    image: ghcr.io/victor-void/tidaloader:latest
     container_name: tidaloader
     environment:
       - PUID=1000
@@ -13,10 +13,10 @@ services:
       - MAX_CONCURRENT_DOWNLOADS=5
       - QUEUE_AUTO_PROCESS=true
     volumes:
-      - /Music:/music
+      - /home/victorvyrvoid/Music:/music
       - tidaloader_config:/config
     ports:
-      - "8275:8001"
+      - "8001:8001"
     restart: unless-stopped
 
 volumes:

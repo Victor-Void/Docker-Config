@@ -1,80 +1,7 @@
-version: "3.8"
+# Arr stack — reconstructed from Victor-Void/Docker-Config (Arr-Stack)
+# Core apps + qBittorrent run now on the host (no VPN).
+# `gluetun` is kept behind the `vpn` profile for when ProtonVPN creds are available.
 services:
-  tailscale:
-    image: tailscale/tailscale:latest
-    container_name: tailscale
-    hostname: media-server
-    environment:
-      - TS_AUTHKEY=${TS_AUTHKEY}
-      - TS_STATE_DIR=/var/lib/tailscale
-      - TS_USERSPACE=false
-      - TS_EXTRA_ARGS=--advertise-tags=tag:container
-    volumes:
-      - /home/victorvyrvoid/media-stack/config/tailscale:/var/lib/tailscale
-      - /dev/net/tun:/dev/net/tun
-    cap_add:
-      - NET_ADMIN
-      - SYS_MODULE
-    network_mode: host
-    restart: unless-stopped
-
-  gluetun:
-    image: qmcgaw/gluetun:latest
-    container_name: gluetun
-    cap_add:
-      - NET_ADMIN
-    devices:
-      - /dev/net/tun:/dev/net/tun
-    ports:
-      - "8080:8080" # qbittorrent WebUI
-      - "6881:6881" # qbittorrent
-      - "6881:6881/udp"
-      - "9696:9696" # prowlarr (optional)
-      - "8191:8191" # flaresolverr (optional)
-    environment:
-      - VPN_SERVICE_PROVIDER=protonvpn
-      - VPN_TYPE=openvpn
-      - OPENVPN_USER=${PROTONVPN_USERNAME} # Your ProtonVPN OpenVPN username
-      - OPENVPN_PASSWORD=${PROTONVPN_PASSWORD} # Your ProtonVPN OpenVPN password
-      - SERVER_COUNTRIES=Netherlands,Switzerland,Sweden,Iceland,Sri Lanka # Change to your preferred country
-      - VPN_PORT_FORWARDING=on
-      - VPN_PORT_FORWARDING_PROVIDER=protonvpn
-      - TZ=Asia/Kolkata
-    volumes:
-      - /home/victorvyrvoid/media-stack/config/gluetun:/gluetun
-    restart: unless-stopped
-
-  qbittorrent:
-    image: lscr.io/linuxserver/qbittorrent:latest
-    container_name: qbittorrent
-    network_mode: "service:gluetun" # Route through VPN
-    environment:
-      - PUID=1000
-      - PGID=1000
-      - TZ=Asia/Kolkata
-      - WEBUI_PORT=8080
-    volumes:
-      - /home/victorvyrvoid/media-stack/config/qbittorrent:/config
-      - /home/victorvyrvoid/media-stack/downloads:/downloads
-    depends_on:
-      - gluetun
-    restart: unless-stopped
-
-  prowlarr:
-    image: lscr.io/linuxserver/prowlarr:latest
-    container_name: prowlarr
-    network_mode: "service:gluetun" # Route through VPN (optional)
-    environment:
-      - PUID=1000
-      - PGID=1000
-      - TZ=Asia/Kolkata
-    volumes:
-      - /home/victorvyrvoid/media-stack/config/prowlarr:/config
-
-    depends_on:
-      - gluetun
-    restart: unless-stopped
-
   sonarr:
     image: lscr.io/linuxserver/sonarr:latest
     container_name: sonarr
@@ -83,9 +10,9 @@ services:
       - PGID=1000
       - TZ=Asia/Kolkata
     volumes:
-      - /home/victorvyrvoid/media-stack/config/sonarr:/config
+      - /home/victorvyrvoid/arr-stack/config/sonarr:/config
       - /home/victorvyrvoid/Media/TV:/tv
-      - /home/victorvyrvoid/media-stack/downloads:/downloads
+      - /home/victorvyrvoid/arr-stack/downloads:/downloads
     ports:
       - "8989:8989"
     dns:
@@ -101,14 +28,40 @@ services:
       - PGID=1000
       - TZ=Asia/Kolkata
     volumes:
-      - /home/victorvyrvoid/media-stack/config/radarr:/config
+      - /home/victorvyrvoid/arr-stack/config/radarr:/config
       - /home/victorvyrvoid/Media/Movies:/movies
-      - /home/victorvyrvoid/media-stack/downloads:/downloads
+      - /home/victorvyrvoid/arr-stack/downloads:/downloads
     ports:
       - "7878:7878"
     dns:
       - 1.1.1.1
       - 1.0.0.1
+    restart: unless-stopped
+
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest
+    container_name: prowlarr
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Asia/Kolkata
+    volumes:
+      - /home/victorvyrvoid/arr-stack/config/prowlarr:/config
+    ports:
+      - "9696:9696"
+    dns:
+      - 1.1.1.1
+      - 1.0.0.1
+    restart: unless-stopped
+
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    container_name: flaresolverr
+    environment:
+      - LOG_LEVEL=info
+      - TZ=Asia/Kolkata
+    ports:
+      - "8191:8191"
     restart: unless-stopped
 
   jellyfin:
@@ -119,25 +72,11 @@ services:
       - PGID=1000
       - TZ=Asia/Kolkata
     volumes:
-      - /home/victorvyrvoid/media-stack/config/jellyfin:/config
+      - /home/victorvyrvoid/arr-stack/config/jellyfin:/config
       - /home/victorvyrvoid/Media/TV:/data/tv
       - /home/victorvyrvoid/Media/Movies:/data/movies
     ports:
       - "8096:8096"
-      - "8920:8920"
-      - "7359:7359/udp"
-      - "1900:1900/udp"
-    restart: unless-stopped
-
-  flaresolverr:
-    image: ghcr.io/flaresolverr/flaresolverr:latest
-    container_name: flaresolverr
-    network_mode: "service:gluetun" # Route through VPN (optional)
-    environment:
-      - LOG_LEVEL=info
-      - TZ=Asia/Kolkata
-    depends_on:
-      - gluetun
     restart: unless-stopped
 
   requestrr:
@@ -148,7 +87,46 @@ services:
       - PGID=1000
       - TZ=Asia/Kolkata
     volumes:
-      - /home/victorvyrvoid/media-stack/config/requestrr:/root/config
+      - /home/victorvyrvoid/arr-stack/config/requestrr:/root/config
     ports:
       - "4545:4545"
     restart: unless-stopped
+
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:latest
+    container_name: qbittorrent
+    network_mode: host
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Asia/Kolkata
+      - WEBUI_PORT=8080
+    volumes:
+      - /home/victorvyrvoid/arr-stack/config/qbittorrent:/config
+      - /home/victorvyrvoid/arr-stack/downloads:/downloads
+    restart: unless-stopped
+
+  gluetun:
+    image: qmcgaw/gluetun:latest
+    container_name: gluetun
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    ports:
+      - "8080:8080"
+      - "6881:6881"
+      - "6881:6881/udp"
+    environment:
+      - VPN_SERVICE_PROVIDER=protonvpn
+      - VPN_TYPE=openvpn
+      - OPENVPN_USER=${PROTONVPN_USERNAME}
+      - OPENVPN_PASSWORD=${PROTONVPN_PASSWORD}
+      - SERVER_COUNTRIES=Netherlands,Switzerland,Sweden,Iceland,Sri Lanka
+      - VPN_PORT_FORWARDING=on
+      - VPN_PORT_FORWARDING_PROVIDER=protonvpn
+      - TZ=Asia/Kolkata
+    volumes:
+      - /home/victorvyrvoid/arr-stack/config/gluetun:/gluetun
+    restart: unless-stopped
+    profiles: ["vpn"]

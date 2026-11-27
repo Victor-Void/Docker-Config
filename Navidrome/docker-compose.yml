@@ -43,12 +43,9 @@ services:
       - PUID=1000
       - PGID=1000
       - TZ=Asia/Kolkata
-      - ND_LASTFM_ENABLED=true
-      - ND_LASTFM_APIKEY=${LASTFM_APIKEY}
-      - ND_LASTFM_SECRET=${LASTFM_SECRET}
     volumes:
       - ./${SERVICE}-data/data:/data
-      - /Music:/music:ro
+      - /home/victorvyrvoid/Music:/music:ro
     depends_on:
       tailscale:
         condition: service_healthy
