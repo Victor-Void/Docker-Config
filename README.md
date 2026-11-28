@@ -26,21 +26,21 @@ Self-hosted services managed via Docker and deployed through **Portainer Stacks*
 | Service | Port | Access Method |
 |---------|------|---------------|
 | **Adguard Home** | 53 (DNS) | Tailscale HTTPS |
-| **Grafana** | 3000 | `http://<host-ip>:3000` |
-| **Prometheus** | 9090 | `http://<host-ip>:9090` |
+| **Grafana** | 3000 | `http://100.118.207.92:3000` |
+| **Prometheus** | 9090 | `http://100.118.207.92:9090` |
 | **n8n** | 5678 | Tailscale only |
-| **Kaneo API** | 1337 | `http://<host-ip>:1337` |
-| **Kaneo Web** | 5173 | `http://<host-ip>:5173` |
+| **Kaneo API** | 1337 | `http://100.118.207.92:1337` |
+| **Kaneo Web** | 5173 | `http://100.118.207.92:5173` |
 | **Searxng** | 8080 | Tailscale only |
-| **Jellyfin** | 8096 | `http://<host-ip>:8096` |
-| **Sonarr** | 8989 | `http://<host-ip>:8989` |
-| **Radarr** | 7878 | `http://<host-ip>:7878` |
-| **Prowlarr** | 9696 | `http://<host-ip>:9696` |
-| **qBittorrent** | 8080 | `http://<host-ip>:8080` |
-| **cAdvisor** | 8081 | `http://<host-ip>:8081` |
-| **Node Exporter** | 9100 | `http://<host-ip>:9100` |
-| **FlareSolverr** | 8191 | `http://<host-ip>:8191` |
-| **Requestrr** | 4545 | `http://<host-ip>:4545` |
+| **Jellyfin** | 8096 | `http://100.118.207.92:8096` |
+| **Sonarr** | 8989 | `http://100.118.207.92:8989` |
+| **Radarr** | 7878 | `http://100.118.207.92:7878` |
+| **Prowlarr** | 9696 | `http://100.118.207.92:9696` |
+| **qBittorrent** | 8080 | `http://100.118.207.92:8080` |
+| **cAdvisor** | 8081 | `http://100.118.207.92:8081` |
+| **Node Exporter** | 9100 | `http://100.118.207.92:9100` |
+| **FlareSolverr** | 8191 | `http://100.118.207.92:8191` |
+| **Requestrr** | 4545 | `http://100.118.207.92:4545` |
 | **Navidrome** | N/A | Tailscale only |
 
 ## Environment Variables
