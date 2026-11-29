@@ -1,21 +1,67 @@
-version: '3.8'
+# docker-compose.yml
+
+configs:
+  ts-serve:
+    content: |
+      {"TCP":{"443":{"HTTPS":true}},
+      "Web":{"$${TS_CERT_DOMAIN}:443":
+          {"Handlers":{"/":
+          {"Proxy":"http://127.0.0.1:5678"}}}},
+      "AllowFunnel":{"$${TS_CERT_DOMAIN}:443":false}}
 
 services:
+  tailscale:
+    image: tailscale/tailscale:latest
+    container_name: tailscale-${SERVICE}
+    hostname: ${SERVICE}
+    environment:
+      - TS_AUTHKEY=${TS_AUTHKEY}
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_SERVE_CONFIG=/config/serve.json
+      - TS_USERSPACE=false
+      - TS_ENABLE_HEALTH_CHECK=true
+      - TS_LOCAL_ADDR_PORT=127.0.0.1:41234
+      - TS_TAILSCALED_EXTRA_ARGS=--no-logs-no-support
+    configs:
+      - source: ts-serve
+        target: /config/serve.json
+    volumes:
+      - ./config:/config
+      - ./ts/state:/var/lib/tailscale
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    cap_add:
+      - net_admin
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:41234/healthz"]
+      interval: 1m
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: always
+
   n8n:
-    image: n8nio/n8n:latest
+    image: n8nio/n8n:latest     # pin to a real release, don't use latest in prod
     container_name: n8n
-    restart: unless-stopped
-    ports:
-      - "5678:5678"
+    network_mode: service:tailscale  # share tailscale's network stack
     environment:
       - N8N_BASIC_AUTH_ACTIVE=true
       - N8N_BASIC_AUTH_USER=${USERNAME}
       - N8N_BASIC_AUTH_PASSWORD=${PASSWORD}
       - GENERIC_TIMEZONE=Asia/Kolkata
       - TZ=Asia/Kolkata
-      - N8N_SECURE_COOKIE=false
+      - N8N_SECURE_COOKIE=false      # Tailscale Serve handles TLS, so this is safe now
+      - N8N_HOST=${N8N_HOST}        # e.g. n8n.your-tailnet.ts.net — tells n8n its public URL
+      - N8N_PROTOCOL=https
+      - WEBHOOK_URL=https://${N8N_HOST}/  # needed for webhooks to generate correct URLs
+      - N8N_VERSION_NOTIFICATIONS_ENABLED=false
+      - N8N_DIAGNOSTICS_ENABLED=false
     volumes:
       - n8n_data:/home/node/.n8n
+    depends_on:
+      tailscale:
+        condition: service_healthy
+    restart: unless-stopped
 
 volumes:
   n8n_data:

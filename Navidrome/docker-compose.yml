@@ -18,6 +18,7 @@ services:
       - TS_USERSPACE=false
       - TS_ENABLE_HEALTH_CHECK=true
       - TS_LOCAL_ADDR_PORT=127.0.0.1:41234
+      - TS_TAILSCALED_EXTRA_ARGS=--no-logs-no-support
     configs:
       - source: ts-serve
         target: /config/serve.json
